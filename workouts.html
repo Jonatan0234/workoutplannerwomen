@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenamientos - Mi Planificador Femenino</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* Estilos para grupos desplegables */
+        .muscle-group-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .muscle-group-card:hover {
+            border-color: rgba(236, 72, 153, 0.35);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .muscle-group-header {
+            padding: 1.25rem 1.5rem;
+            background: rgba(30, 41, 59, 0.8);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: none;
+            width: 100%;
+            text-align: left;
+            color: #fff;
+        }
+
+        .muscle-group-header:hover {
+            background: rgba(236, 72, 153, 0.1);
+        }
+
+        .muscle-group-header:not(.collapsed) {
+            background: rgba(236, 72, 153, 0.15);
+            border-bottom: 1px solid rgba(236, 72, 153, 0.2);
+        }
+
+        .muscle-group-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0;
+        }
+
+        .muscle-group-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(236, 72, 153, 0.2);
+            border-radius: 10px;
+            color: #ec4899;
+            font-size: 1.2rem;
+        }
+
+        .muscle-group-header:not(.collapsed) .muscle-group-icon {
+            background: rgba(236, 72, 153, 0.3);
+            color: #f472b6;
+        }
+
+        .muscle-group-content {
+            padding: 0;
+        }
+
+        .muscle-group-stats {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .exercise-count {
+            background: rgba(236, 72, 153, 0.2);
+            color: #f472b6;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .muscle-group-header:not(.collapsed) .exercise-count {
+            background: rgba(236, 72, 153, 0.3);
+            color: #f472b6;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            color: #ec4899;
+        }
+
+        .muscle-group-header:not(.collapsed) .toggle-icon {
+            transform: rotate(180deg);
+            color: #f472b6;
+        }
+
+        /* Cuadrícula de ejercicios */
+        .workouts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Estado vacío */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .muscle-group-header {
+                padding: 1rem;
+            }
+
+            .muscle-group-title {
+                font-size: 1.1rem;
+            }
+
+            .muscle-group-stats {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-end;
+            }
+
+            .workouts-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-dumbbell me-2"></i>Mi Planificador Femenino
+            </a>
+
+            <button class="btn btn-outline-light d-none d-lg-inline-block me-2" id="toggleSidebarPC">
+                <i class="fas fa-bars" id="sidebarIcon"></i>
+            </button>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="index.html">Inicio</a>
+                    <a class="nav-link active" href="workouts.html">Entrenamientos</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Botón menú lateral móvil -->
+    <div class="mobile-sidebar-header">
+        <button class="btn btn-primary" id="sidebarToggle" type="button" style="background:#ec4899;border-color:#ec4899;">
+            <i class="fas fa-bars"></i> Planes de Entrenamiento
+        </button>
+    </div>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Menú Lateral (Sidebar) -->
+            <div class="col-lg-3 col-xl-2 sidebar" id="sidebar">
+                <button class="btn-close btn-close-white d-lg-none" id="closeSidebar"></button>
+
+                <div class="sidebar-header">
+                    <h3 class="sidebar-title">Planes</h3>
+                </div>
+                <ul class="sidebar-menu">
+                    <!-- Glúteos y Piernas -->
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" data-bs-toggle="collapse" href="#collapseGlutes">
+                            <i class="fas fa-fire me-2"></i>Glúteos y Piernas
+                        </a>
+                        <div class="collapse show" id="collapseGlutes">
+                            <div class="sidebar-submenu">
+                                <a class="sidebar-link workout-link" href="#" data-category="glutes_legs" data-day="day1">Día 1</a>
+                                <a class="sidebar-link workout-link" href="#" data-category="glutes_legs" data-day="day2">Día 2</a>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Espalda y Brazos -->
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" data-bs-toggle="collapse" href="#collapseBack">
+                            <i class="fas fa-mountain me-2"></i>Espalda y Brazos
+                        </a>
+                        <div class="collapse" id="collapseBack">
+                            <div class="sidebar-submenu">
+                                <a class="sidebar-link workout-link" href="#" data-category="back_arms" data-day="day1">Día 1</a>
+                                <a class="sidebar-link workout-link" href="#" data-category="back_arms" data-day="day2">Día 2</a>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Core y Hombros -->
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" data-bs-toggle="collapse" href="#collapseCore">
+                            <i class="fas fa-running me-2"></i>Core y Hombros
+                        </a>
+                        <div class="collapse" id="collapseCore">
+                            <div class="sidebar-submenu">
+                                <a class="sidebar-link workout-link" href="#" data-category="core_shoulders" data-day="day1">Día 1</a>
+                                <a class="sidebar-link workout-link" href="#" data-category="core_shoulders" data-day="day2">Día 2</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contenido Principal -->
+            <main class="col-lg-9 col-xl-10 main-content" id="mainContent">
+                <div class="container-fluid py-4">
+                    <!-- Cabecera del contenido -->
+                    <div class="content-header">
+                        <div>
+                            <h1 class="h2 fw-bold mb-2" id="workoutTitle">
+                                Biblioteca de Entrenamientos
+                            </h1>
+                            <p class="text-muted">Selecciona un plan de entrenamiento en el menú lateral</p>
+                        </div>
+                    </div>
+
+                    <!-- Contenido del Entrenamiento -->
+                    <div id="workoutContent">
+                        <!-- Estado vacío -->
+                        <div class="empty-state">
+                            <i class="fas fa-dumbbell"></i>
+                            <h3>Ningún entrenamiento seleccionado</h3>
+                            <p class="text-muted">Elige un plan en el menú lateral para ver los ejercicios</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap y Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Genera una silueta anatómica femenina con los músculos trabajados resaltados en rojo
+        function femaleMuscleDiagram(muscle) {
+            const active = (list) => list.includes(muscle) ? '#ef4444' : '#cbd5e1';
+            const dark = (list) => list.includes(muscle) ? '#b91c1c' : '#94a3b8';
+
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 420" width="260" height="420">
+                    <rect width="260" height="420" fill="#0f172a"/>
+                    <!-- Coleta y cabeza -->
+                    <path d="M142 34 Q165 45 158 74 Q148 64 140 52 Z" fill="#94a3b8"/>
+                    <circle cx="128" cy="42" r="18" fill="#e2e8f0"/>
+                    <!-- Cuello y torso -->
+                    <rect x="120" y="58" width="16" height="14" fill="#cbd5e1"/>
+                    <path d="M98 72 Q128 64 158 72 L166 118 Q148 132 128 132 Q108 132 90 118 Z" fill="#e2e8f0"/>
+                    <!-- Top deportivo / pecho -->
+                    <path d="M94 112 Q128 104 162 112 L156 148 Q128 156 100 148 Z" fill="#1e293b"/>
+                    <ellipse cx="112" cy="102" rx="14" ry="10" fill="${active(['chest'])}"/>
+                    <ellipse cx="144" cy="102" rx="14" ry="10" fill="${active(['chest'])}"/>
+                    <!-- Hombros -->
+                    <circle cx="88" cy="88" r="11" fill="${active(['shoulders'])}"/>
+                    <circle cx="168" cy="88" r="11" fill="${active(['shoulders'])}"/>
+                    <!-- Brazos -->
+                    <rect x="76" y="98" width="14" height="52" rx="7" fill="${active(['arms','biceps','triceps'])}"/>
+                    <rect x="166" y="98" width="14" height="52" rx="7" fill="${active(['arms','biceps','triceps'])}"/>
+                    <rect x="78" y="150" width="12" height="48" rx="6" fill="${active(['arms','biceps','triceps'])}"/>
+                    <rect x="166" y="150" width="12" height="48" rx="6" fill="${active(['arms','biceps','triceps'])}"/>
+                    <!-- Abdomen / core -->
+                    <rect x="112" y="148" width="32" height="44" rx="8" fill="${active(['core'])}"/>
+                    <line x1="128" y1="150" x2="128" y2="190" stroke="${dark(['core'])}" stroke-width="2"/>
+                    <line x1="116" y1="164" x2="140" y2="164" stroke="${dark(['core'])}" stroke-width="1.5"/>
+                    <line x1="116" y1="176" x2="140" y2="176" stroke="${dark(['core'])}" stroke-width="1.5"/>
+                    <!-- Cadera / glúteos -->
+                    <ellipse cx="108" cy="206" rx="21" ry="22" fill="${active(['glutes'])}"/>
+                    <ellipse cx="148" cy="206" rx="21" ry="22" fill="${active(['glutes'])}"/>
+                    <!-- Cuádriceps -->
+                    <rect x="94" y="228" width="26" height="64" rx="12" fill="${active(['quads','legs'])}"/>
+                    <rect x="136" y="228" width="26" height="64" rx="12" fill="${active(['quads','legs'])}"/>
+                    <!-- Isquiotibiales -->
+                    <rect x="96" y="294" width="22" height="38" rx="10" fill="${active(['hamstrings','legs'])}"/>
+                    <rect x="138" y="294" width="22" height="38" rx="10" fill="${active(['hamstrings','legs'])}"/>
+                    <!-- Gemelos -->
+                    <rect x="100" y="334" width="16" height="44" rx="8" fill="${active(['calves','legs'])}"/>
+                    <rect x="140" y="334" width="16" height="44" rx="8" fill="${active(['calves','legs'])}"/>
+                    <!-- Pies -->
+                    <ellipse cx="108" cy="386" rx="14" ry="6" fill="#94a3b8"/>
+                    <ellipse cx="148" cy="386" rx="14" ry="6" fill="#94a3b8"/>
+                    <!-- Espalda lateral -->
+                    <path d="M162 120 Q176 150 166 190" stroke="${active(['back'])}" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <path d="M94 120 Q80 150 90 190" stroke="${active(['back'])}" stroke-width="10" fill="none" stroke-linecap="round"/>
+                </svg>
+            `);
+        }
+
+        // Respaldo visual si el archivo .webp aún no está descargado
+        function exerciseWebPFallback(name) {
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
+                    <rect width="400" height="260" fill="#0b1120"/>
+                    <circle cx="200" cy="75" r="22" fill="#e2e8f0"/>
+                    <rect x="176" y="100" width="48" height="68" rx="14" fill="#334155"/>
+                    <rect x="182" y="168" width="16" height="56" rx="8" fill="#ef4444"/>
+                    <rect x="202" y="168" width="16" height="56" rx="8" fill="#ef4444"/>
+                    <text x="200" y="244" text-anchor="middle" fill="#f8fafc" font-size="13" font-family="sans-serif">${name} (.webp)</text>
+                </svg>
+            `);
+        }
+
+        // Datos de ejercicios para mujer (todos los campos "image" apuntan a .webp)
+        const exercises = {
+            "glutes_legs": {
+                "day1": {
+                    "glutes": [
+                        {
+                            "name": "Elevación de cadera (glute-bridge)",
+                            "image": "assets/webp/glutes/day1/glute-bridge.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Túmbate boca arriba con rodillas flexionadas y pies firmes, empuja con los talones elevando la cadera hasta alinear hombros, cadera y rodillas, aprieta los glúteos arriba sin arquear las lumbares y baja controlado sin perder tensión.",
+                            "sets": "3 series",
+                            "reps": "15-20 repeticiones",
+                            "rest": "60s descanso"
+                        }, 
+                         {
+                            "name": "Patada de Glúteo en Polea (cable-kickback)",
+                            "image": "assets/webp/glutes/day1/cable-kickback.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Inclínate ligeramente hacia delante y extiende la pierna hacia atrás contra la polea sin arquear la zona lumbar.",
+                            "sets": "3 series - 12,5Kg por pierna",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Empuje de Cadera con Barra (Hip Thrust)",
+                            "image": "assets/webp/glutes/day1/hip-thrust.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Apoya la espalda alta en un banco, empuja la cadera hacia arriba con fuerza a través de los talones y aprieta los glúteos arriba.",
+                            "sets": "4 series - 40/50Kg",
+                            "reps": "8-10 repeticiones",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Extención de cadera en polea (cable-pull-through)",
+                            "image": "assets/webp/glutes/day1/cable-pull-through.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "De espaldas a una polea baja con cuerda entre las piernas, haz una bisagra de cadera llevando el cable atrás y extiende la cadera hacia delante apretando glúteos sin tirar con los brazos ni arquear las lumbares",
+                            "sets": "3 series",
+                            "reps": "15-20 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Abducción de Cadera Sentada (hip-abduction)",
+                            "image": "assets/webp/glutes/day1/hip-abduction.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Empuja las rodillas hacia fuera contra las almohadillas, pausa brevemente al final y controla el retorno.",
+                            "sets": "4 series - 35Kg",
+                            "reps": "15-20 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Parciales - Empuje de Cadera (hip-adduction)",
+                            "image": "assets/webp/glutes/day1/hip-adduction.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Realiza repeticiones parciales cortas en la parte superior del empuje de cadera para maximizar la quema del glúteo.",
+                            "sets": "3 series",
+                            "reps": "15-20 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                        
+                    ],
+                    "legs": [
+                        {
+                            "name": "Sentadilla Trasera con Barra",
+                            "image": "assets/webp/legs/day1/back-squat.webp",
+                            "muscle_image": femaleMuscleDiagram('quads'),
+                            "muscle": "quads",
+                            "description": "Coloca la barra alta en la espalda, activa el abdomen, baja manteniendo el pecho arriba y las rodillas alineadas con los pies, y empuja con los talones.",
+                            "sets": "4 series - 40/45Kg",
+                            "reps": "6-8 repeticiones",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Peso Muerto Rumano (Mancuernas)",
+                            "image": "assets/webp/legs/day1/romanian-deadlift.webp",
+                            "muscle_image": femaleMuscleDiagram('hamstrings'),
+                            "muscle": "hamstrings",
+                            "description": "Lleva la cadera hacia atrás manteniendo las mancuernas pegadas a las piernas y la espalda neutra hasta sentir un buen estiramiento isquiotibial.",
+                            "sets": "3 series - 16/20Kg",
+                            "reps": "8-10 repeticiones",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Curl Femoral Sentado + Excéntrico",
+                            "image": "assets/webp/legs/day1/seated-leg-curl.webp",
+                            "muscle_image": femaleMuscleDiagram('hamstrings'),
+                            "muscle": "hamstrings",
+                            "description": "Flexiona los talones hacia abajo con fuerza y luego baja el peso lentamente durante 3-4 segundos.",
+                            "sets": "3 series - 25Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "75s descanso"
+                        },
+                        {
+                            "name": " ",
+                            "image": "assets/webp/legs/day1/cable-pull-through.webp",
+                            "muscle_image": femaleMuscleDiagram('calves'),
+                            "muscle": "calves",
+                            "description": "   ",
+                            "sets": "3 series - 30Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                },
+                "day2": {
+                    "glutes": [
+                        {
+                            "name": "Sentadilla Búlgara",
+                            "image": "assets/webp/glutes/day2/bulgarian-squat.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Pie trasero elevado en un banco, baja de forma controlada y empuja con el talón de la pierna delantera.",
+                            "sets": "3 series - 10Kg por mano",
+                            "reps": "8-10 repeticiones por pierna",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Jalón entre Piernas en Polea (Pull-Through)",
+                            "image": "assets/webp/glutes/day2/cable-pull-through.webp",
+                            "muscle_image": femaleMuscleDiagram('glutes'),
+                            "muscle": "glutes",
+                            "description": "Lleva la cadera atrás sujetando la cuerda entre las piernas, luego extiende la cadera hacia delante y aprieta los glúteos.",
+                            "sets": "3 series - 20Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ],
+                    "legs": [
+                        {
+                            "name": "Sentadilla Goblet (Copa)",
+                            "image": "assets/webp/legs/day2/goblet-squat.webp",
+                            "muscle_image": femaleMuscleDiagram('quads'),
+                            "muscle": "quads",
+                            "description": "Sujeta una mancuerna al pecho, baja manteniendo el torso erguido y las rodillas siguiendo la dirección de los pies.",
+                            "sets": "3 series - 16/20Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Prensa de Piernas",
+                            "image": "assets/webp/legs/day2/leg-press.webp",
+                            "muscle_image": femaleMuscleDiagram('quads'),
+                            "muscle": "quads",
+                            "description": "Baja la plataforma de forma controlada hasta que las rodillas formen 90 grados y empuja desde el medio del pie.",
+                            "sets": "3 series - 50/70Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "90s descanso"
+                        },
+                        {
+                            "name": "Curl Femoral Tumbado",
+                            "image": "assets/webp/legs/day2/lying-leg-curl.webp",
+                            "muscle_image": femaleMuscleDiagram('hamstrings'),
+                            "muscle": "hamstrings",
+                            "description": "Mantén la cadera pegada al banco y flexiona los talones hacia los glúteos con control.",
+                            "sets": "3 series - 20Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                }
+            },
+            "back_arms": {
+                "day1": {
+                    "back": [
+                        {
+                            "name": "Jalón al Pecho Agarre Neutro",
+                            "image": "assets/webp/back/day1/lat-pulldown.webp",
+                            "muscle_image": femaleMuscleDiagram('back'),
+                            "muscle": "back",
+                            "description": "Lleva la barra hacia la parte superior del pecho dirigiendo los codos hacia abajo y atrás.",
+                            "sets": "3 series - 35Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "75s descanso"
+                        },
+                        {
+                            "name": "Remo Sentado en Polea",
+                            "image": "assets/webp/back/day1/seated-cable-row.webp",
+                            "muscle_image": femaleMuscleDiagram('back'),
+                            "muscle": "back",
+                            "description": "Siéntate erguida y lleva el agarre hacia el abdomen juntando los omóplatos.",
+                            "sets": "3 series - 35/40Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "75s descanso"
+                        }
+                    ],
+                    "arms": [
+                        {
+                            "name": "Curl de Bíceps Alterno con Mancuernas",
+                            "image": "assets/webp/arms/day1/bicep-curl.webp",
+                            "muscle_image": femaleMuscleDiagram('biceps'),
+                            "muscle": "biceps",
+                            "description": "Flexiona las mancuernas sin balancear el tronco y controla la bajada.",
+                            "sets": "3 series - 8/10Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Extensión de Tríceps con Cuerda en Polea",
+                            "image": "assets/webp/arms/day1/triceps-pushdown.webp",
+                            "muscle_image": femaleMuscleDiagram('triceps'),
+                            "muscle": "triceps",
+                            "description": "Mantén los codos pegados a los costados y extiende los brazos completamente hacia abajo.",
+                            "sets": "3 series - 15Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                },
+                "day2": {
+                    "back": [
+                        {
+                            "name": "Remo a Una Mano con Mancuerna",
+                            "image": "assets/webp/back/day2/db-row.webp",
+                            "muscle_image": femaleMuscleDiagram('back'),
+                            "muscle": "back",
+                            "description": "Lleva la mancuerna hacia la cadera manteniendo el torso estable.",
+                            "sets": "3 series - 12Kg por mano",
+                            "reps": "10-12 repeticiones por lado",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Jalón a la Cara (Face Pull)",
+                            "image": "assets/webp/back/day2/face-pull.webp",
+                            "muscle_image": femaleMuscleDiagram('back'),
+                            "muscle": "back",
+                            "description": "Lleva la cuerda hacia la cara con los codos altos para mejorar la postura y trabajar el deltoides posterior.",
+                            "sets": "3 series - 10/12,5Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ],
+                    "arms": [
+                        {
+                            "name": "Curl Inclinado con Mancuernas",
+                            "image": "assets/webp/arms/day2/incline-curl.webp",
+                            "muscle_image": femaleMuscleDiagram('biceps'),
+                            "muscle": "biceps",
+                            "description": "Siéntate en un banco inclinado y flexiona las mancuernas manteniendo los brazos superiores fijos atrás.",
+                            "sets": "3 series - 8Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Extensión de Tríceps Sobre la Cabeza",
+                            "image": "assets/webp/arms/day2/overhead-triceps.webp",
+                            "muscle_image": femaleMuscleDiagram('triceps'),
+                            "muscle": "triceps",
+                            "description": "Baja la mancuerna detrás de la cabeza flexionando los codos y luego extiende los brazos contrayendo el tríceps.",
+                            "sets": "3 series - 12Kg",
+                            "reps": "10-12 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                }
+            },
+            "core_shoulders": {
+                "day1": {
+                    "core": [
+                        {
+                            "name": "Plancha Abdominal",
+                            "image": "assets/webp/core/day1/plank.webp",
+                            "muscle_image": femaleMuscleDiagram('core'),
+                            "muscle": "core",
+                            "description": "Mantén el cuerpo en línea recta, activa el abdomen y aprieta los glúteos.",
+                            "sets": "3 series",
+                            "reps": "30-45s",
+                            "rest": "45s descanso"
+                        },
+                        {
+                            "name": "Bicho Muerto (Dead Bug)",
+                            "image": "assets/webp/core/day1/dead-bug.webp",
+                            "muscle_image": femaleMuscleDiagram('core'),
+                            "muscle": "core",
+                            "description": "Extiende despacio brazo y pierna opuestos manteniendo la zona lumbar pegada al suelo.",
+                            "sets": "3 series",
+                            "reps": "10 repeticiones por lado",
+                            "rest": "45s descanso"
+                        }
+                    ],
+                    "shoulders": [
+                        {
+                            "name": "Elevaciones Laterales + Parciales",
+                            "image": "assets/webp/shoulders/day1/lateral-raise.webp",
+                            "muscle_image": femaleMuscleDiagram('shoulders'),
+                            "muscle": "shoulders",
+                            "description": "Eleva las mancuernas hacia los lados con una ligera flexión de codos hasta la altura de los hombros.",
+                            "sets": "3 series - 5/7Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                },
+                "day2": {
+                    "core": [
+                        {
+                            "name": "Elevación de Piernas Tumbada",
+                            "image": "assets/webp/core/day2/leg-raise.webp",
+                            "muscle_image": femaleMuscleDiagram('core'),
+                            "muscle": "core",
+                            "description": "Eleva las piernas sin balancear la cadera y bájalas lentamente.",
+                            "sets": "3 series",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "Crunch en Polea",
+                            "image": "assets/webp/core/day2/cable-crunch.webp",
+                            "muscle_image": femaleMuscleDiagram('core'),
+                            "muscle": "core",
+                            "description": "Arrodíllate bajo la polea y flexiona el torso hacia abajo contrayendo el abdomen.",
+                            "sets": "3 series - 20Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "45s descanso"
+                        }
+                    ],
+                    "shoulders": [
+                        {
+                            "name": "Pájaros / Elevación Posterior con Mancuernas",
+                            "image": "assets/webp/shoulders/day2/rear-delt-fly.webp",
+                            "muscle_image": femaleMuscleDiagram('shoulders'),
+                            "muscle": "shoulders",
+                            "description": "Inclina el torso hacia delante y eleva las mancuernas hacia los lados apretando la parte posterior del hombro.",
+                            "sets": "3 series - 6/8Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        }
+                    ]
+                }
+            }
+        };
+
+        // Iconos e traducciones de cada grupo muscular
+        const muscleIcons = {
+            'glutes': 'fas fa-fire',
+            'legs': 'fas fa-running',
+            'back': 'fas fa-mountain',
+            'arms': 'fas fa-dumbbell',
+            'core': 'fas fa-bolt',
+            'shoulders': 'fas fa-arrows-alt-h'
+        };
+
+        const muscleNames = {
+            'glutes': 'Glúteos',
+            'legs': 'Piernas',
+            'back': 'Espalda',
+            'arms': 'Brazos',
+            'core': 'Core / Abdomen',
+            'shoulders': 'Hombros'
+        };
+
+        const categoryNames = {
+            'glutes_legs': 'Glúteos y Piernas',
+            'back_arms': 'Espalda y Brazos',
+            'core_shoulders': 'Core y Hombros'
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initWorkoutLinks();
+            initSidebarToggle();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            const day = urlParams.get('day');
+
+            if (category && day) {
+                loadWorkout(category, day);
+            }
+        });
+
+        function initWorkoutLinks() {
+            const workoutLinks = document.querySelectorAll('.workout-link');
+
+            workoutLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const category = this.getAttribute('data-category');
+                    const day = this.getAttribute('data-day');
+
+                    loadWorkout(category, day);
+
+                    if (window.innerWidth < 992) {
+                        toggleSidebar();
+                    }
+                });
+            });
+        }
+
+        function initSidebarToggle() {
+            const toggleSidebarPC = document.getElementById('toggleSidebarPC');
+            if (toggleSidebarPC) {
+                toggleSidebarPC.addEventListener('click', function () {
+                    const sidebar = document.getElementById('sidebar');
+                    const mainContent = document.getElementById('mainContent');
+
+                    sidebar.classList.toggle('sidebar-hidden');
+
+                    if (sidebar.classList.contains('sidebar-hidden')) {
+                        mainContent.classList.add('full-width');
+                        document.getElementById('sidebarIcon').className = 'fas fa-bars';
+                    } else {
+                        mainContent.classList.remove('full-width');
+                        document.getElementById('sidebarIcon').className = 'fas fa-times';
+                    }
+                });
+            }
+
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const closeSidebar = document.getElementById('closeSidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (sidebarToggle) sidebarToggle.addEventListener('click', toggleSidebar);
+            if (closeSidebar) closeSidebar.addEventListener('click', toggleSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', toggleSidebar);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (sidebar && sidebarOverlay) {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+                document.body.classList.toggle('sidebar-open');
+            }
+        }
+
+        function loadWorkout(category, day) {
+            const workoutContent = document.getElementById('workoutContent');
+            const workoutTitle = document.getElementById('workoutTitle');
+
+            const selected = exercises[category] && exercises[category][day] ? exercises[category][day] : null;
+
+            if (selected) {
+                const catName = categoryNames[category] || category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                const dayName = day.replace('day', 'Día ');
+
+                workoutTitle.textContent = `${catName} - ${dayName}`;
+
+                let workoutHTML = '';
+
+                for (const [group, exList] of Object.entries(selected)) {
+                    const groupName = muscleNames[group] || group.replace(/\b\w/g, l => l.toUpperCase());
+                    const groupIcon = muscleIcons[group] || 'fas fa-dumbbell';
+                    const collapseId = `${category}_${day}_${group}`.replace(/\s/g, '_');
+
+                    workoutHTML += `
+                        <div class="muscle-group-card">
+                            <button class="muscle-group-header collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+                                <div class="muscle-group-title">
+                                    <div class="muscle-group-icon">
+                                        <i class="${groupIcon}"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-0">${groupName}</h4>
+                                        <small class="text-muted">${exList.length} ejercicios</small>
+                                    </div>
+                                </div>
+                                <div class="muscle-group-stats">
+                                    <span class="exercise-count">${exList.length} ejercicios</span>
+                                    <i class="fas fa-chevron-down toggle-icon"></i>
+                                </div>
+                            </button>
+                            <div class="collapse muscle-group-content" id="${collapseId}">
+                                <div class="workouts-grid">
+                    `;
+
+                    exList.forEach((ex, index) => {
+                        const modalId = `${category}_${day}_${group}${index}`.replace(/\s/g, '');
+                        const fallback = exerciseWebPFallback(ex.name);
+
+                        workoutHTML += `
+                            <div class="workout-column">
+                                <div class="workout-card">
+                                    <div class="exercise-image-container">
+                                        <img src="${ex.image}" class="exercise-image" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallback}';">
+
+                                        <div class="exercise-overlay">
+                                            <h5 class="exercise-name">${ex.name}</h5>
+
+                                            <div class="exercise-stats-compact">
+                                                <span class="stat-item">
+                                                    <i class="fas fa-layer-group"></i>
+                                                    ${ex.sets}
+                                                </span>
+                                                <span class="stat-item">
+                                                    <i class="fas fa-redo"></i>
+                                                    ${ex.reps}
+                                                </span>
+                                                <span class="stat-item">
+                                                    <i class="fas fa-clock"></i>
+                                                    ${ex.rest}
+                                                </span>
+                                            </div>
+
+                                            <div class="exercise-actions-compact">
+                                                <button class="btn btn-primary btn-sm" style="background:#ec4899;border-color:#ec4899;"
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#infoModal${modalId}">
+                                                    <i class="fas fa-info-circle me-1"></i>Detalles
+                                                </button>
+                                                <button class="btn btn-outline-light btn-sm" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#muscleModal${modalId}">
+                                                    <i class="fas fa-person me-1"></i>Músculos
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal Detalles del Ejercicio -->
+                            <div class="modal fade" id="infoModal${modalId}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">${ex.name}</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <img src="${ex.image}" class="img-fluid rounded-3 mb-3" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6 class="mb-2">Descripción</h6>
+                                                    <p class="text-muted">${ex.description}</p>
+                                                    <div class="mt-3">
+                                                        <p class="mb-2"><strong>Series:</strong> ${ex.sets}</p>
+                                                        <p class="mb-2"><strong>Repeticiones:</strong> ${ex.reps}</p>
+                                                        <p class="mb-0"><strong>Descanso:</strong> ${ex.rest}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal Diagrama Muscular -->
+                            <div class="modal fade" id="muscleModal${modalId}" tabindex="-1">
+                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Músculos trabajados - ${ex.name}</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body text-center">
+                                            <img src="${ex.muscle_image}" class="img-fluid rounded-3" alt="Diagrama Muscular">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    workoutHTML += `
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                workoutContent.innerHTML = workoutHTML;
+            }
+        }
+    </script>
+</body>
+
+</html>
