@@ -290,60 +290,7 @@
     <!-- Bootstrap y Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Genera una silueta anatómica femenina con los músculos trabajados resaltados en rojo
-        function femaleMuscleDiagram(muscle) {
-            const active = (list) => list.includes(muscle) ? '#ef4444' : '#cbd5e1';
-            const dark = (list) => list.includes(muscle) ? '#b91c1c' : '#94a3b8';
-
-            return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 420" width="260" height="420">
-                    <rect width="260" height="420" fill="#0f172a"/>
-                    <!-- Coleta y cabeza -->
-                    <path d="M142 34 Q165 45 158 74 Q148 64 140 52 Z" fill="#94a3b8"/>
-                    <circle cx="128" cy="42" r="18" fill="#e2e8f0"/>
-                    <!-- Cuello y torso -->
-                    <rect x="120" y="58" width="16" height="14" fill="#cbd5e1"/>
-                    <path d="M98 72 Q128 64 158 72 L166 118 Q148 132 128 132 Q108 132 90 118 Z" fill="#e2e8f0"/>
-                    <!-- Top deportivo / pecho -->
-                    <path d="M94 112 Q128 104 162 112 L156 148 Q128 156 100 148 Z" fill="#1e293b"/>
-                    <ellipse cx="112" cy="102" rx="14" ry="10" fill="${active(['chest'])}"/>
-                    <ellipse cx="144" cy="102" rx="14" ry="10" fill="${active(['chest'])}"/>
-                    <!-- Hombros -->
-                    <circle cx="88" cy="88" r="11" fill="${active(['shoulders'])}"/>
-                    <circle cx="168" cy="88" r="11" fill="${active(['shoulders'])}"/>
-                    <!-- Brazos -->
-                    <rect x="76" y="98" width="14" height="52" rx="7" fill="${active(['arms','biceps','triceps'])}"/>
-                    <rect x="166" y="98" width="14" height="52" rx="7" fill="${active(['arms','biceps','triceps'])}"/>
-                    <rect x="78" y="150" width="12" height="48" rx="6" fill="${active(['arms','biceps','triceps'])}"/>
-                    <rect x="166" y="150" width="12" height="48" rx="6" fill="${active(['arms','biceps','triceps'])}"/>
-                    <!-- Abdomen / core -->
-                    <rect x="112" y="148" width="32" height="44" rx="8" fill="${active(['core'])}"/>
-                    <line x1="128" y1="150" x2="128" y2="190" stroke="${dark(['core'])}" stroke-width="2"/>
-                    <line x1="116" y1="164" x2="140" y2="164" stroke="${dark(['core'])}" stroke-width="1.5"/>
-                    <line x1="116" y1="176" x2="140" y2="176" stroke="${dark(['core'])}" stroke-width="1.5"/>
-                    <!-- Cadera / glúteos -->
-                    <ellipse cx="108" cy="206" rx="21" ry="22" fill="${active(['glutes'])}"/>
-                    <ellipse cx="148" cy="206" rx="21" ry="22" fill="${active(['glutes'])}"/>
-                    <!-- Cuádriceps -->
-                    <rect x="94" y="228" width="26" height="64" rx="12" fill="${active(['quads','legs'])}"/>
-                    <rect x="136" y="228" width="26" height="64" rx="12" fill="${active(['quads','legs'])}"/>
-                    <!-- Isquiotibiales -->
-                    <rect x="96" y="294" width="22" height="38" rx="10" fill="${active(['hamstrings','legs'])}"/>
-                    <rect x="138" y="294" width="22" height="38" rx="10" fill="${active(['hamstrings','legs'])}"/>
-                    <!-- Gemelos -->
-                    <rect x="100" y="334" width="16" height="44" rx="8" fill="${active(['calves','legs'])}"/>
-                    <rect x="140" y="334" width="16" height="44" rx="8" fill="${active(['calves','legs'])}"/>
-                    <!-- Pies -->
-                    <ellipse cx="108" cy="386" rx="14" ry="6" fill="#94a3b8"/>
-                    <ellipse cx="148" cy="386" rx="14" ry="6" fill="#94a3b8"/>
-                    <!-- Espalda lateral -->
-                    <path d="M162 120 Q176 150 166 190" stroke="${active(['back'])}" stroke-width="10" fill="none" stroke-linecap="round"/>
-                    <path d="M94 120 Q80 150 90 190" stroke="${active(['back'])}" stroke-width="10" fill="none" stroke-linecap="round"/>
-                </svg>
-            `);
-        }
-
-        // Respaldo visual si el archivo .webp aún no está descargado
+        // Respaldo visual si falta la imagen .webp del ejercicio
         function exerciseWebPFallback(name) {
             return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
@@ -357,7 +304,20 @@
             `);
         }
 
-        // Datos de ejercicios para mujer (todos los campos "image" apuntan a .webp)
+        // Respaldo si falta la imagen muscular personalizada de ese ejercicio
+        function muscleImageFallback(path) {
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+                    <rect width="400" height="320" fill="#0f172a"/>
+                    <rect x="60" y="70" width="280" height="140" rx="16" fill="#1e293b" stroke="#ec4899" stroke-width="2"/>
+                    <text x="200" y="135" text-anchor="middle" fill="#f472b6" font-size="18" font-weight="bold" font-family="sans-serif">Imagen muscular no encontrada</text>
+                    <text x="200" y="165" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="sans-serif">${path}</text>
+                </svg>
+            `);
+        }
+
+        // Datos de ejercicios para mujer
+        // IMPORTANTE: "muscle_image" es completamente libre. Pon la ruta y nombre que quieras para CADA ejercicio.
         const exercises = {
             "glutes_legs": {
                 "day1": {
@@ -365,28 +325,25 @@
                         {
                             "name": "Elevación de cadera (glute-bridge)",
                             "image": "assets/webp/glutes/day1/glute-bridge.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/glute-bridge.jpg",
                             "description": "Túmbate boca arriba con rodillas flexionadas y pies firmes, empuja con los talones elevando la cadera hasta alinear hombros, cadera y rodillas, aprieta los glúteos arriba sin arquear las lumbares y baja controlado sin perder tensión.",
                             "sets": "3 series",
                             "reps": "15-20 repeticiones",
                             "rest": "60s descanso"
-                        }, 
-                         {
+                        },
+                        {
                             "name": "Patada de Glúteo en Polea (cable-kickback)",
                             "image": "assets/webp/glutes/day1/cable-kickback.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/cable-kickback.jpg",
                             "description": "Inclínate ligeramente hacia delante y extiende la pierna hacia atrás contra la polea sin arquear la zona lumbar.",
                             "sets": "3 series - 12,5Kg por pierna",
                             "reps": "12-15 repeticiones",
                             "rest": "60s descanso"
                         },
                         {
-                            "name": "Empuje de Cadera con Barra (Hip Thrust)",
+                            "name": "Empuje de Cadera con Barra (Barbell hip Thrust)",
                             "image": "assets/webp/glutes/day1/hip-thrust.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/Barbell-Hip-Thrus.jpg",
                             "description": "Apoya la espalda alta en un banco, empuja la cadera hacia arriba con fuerza a través de los talones y aprieta los glúteos arriba.",
                             "sets": "4 series - 40/50Kg",
                             "reps": "8-10 repeticiones",
@@ -395,8 +352,7 @@
                         {
                             "name": "Extención de cadera en polea (cable-pull-through)",
                             "image": "assets/webp/glutes/day1/cable-pull-through.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/cable-pull-through.jpg",
                             "description": "De espaldas a una polea baja con cuerda entre las piernas, haz una bisagra de cadera llevando el cable atrás y extiende la cadera hacia delante apretando glúteos sin tirar con los brazos ni arquear las lumbares",
                             "sets": "3 series",
                             "reps": "15-20 repeticiones",
@@ -405,63 +361,65 @@
                         {
                             "name": "Abducción de Cadera Sentada (hip-abduction)",
                             "image": "assets/webp/glutes/day1/hip-abduction.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/Seated-Hip-Abduction.jpg",
                             "description": "Empuja las rodillas hacia fuera contra las almohadillas, pausa brevemente al final y controla el retorno.",
                             "sets": "4 series - 35Kg",
                             "reps": "15-20 repeticiones",
                             "rest": "60s descanso"
                         },
                         {
-                            "name": "Parciales - Empuje de Cadera (hip-adduction)",
+                            "name": "Empuje de Cadera (hip-adduction)",
                             "image": "assets/webp/glutes/day1/hip-adduction.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/Seated-Hip-Adduction.jpg",
                             "description": "Realiza repeticiones parciales cortas en la parte superior del empuje de cadera para maximizar la quema del glúteo.",
                             "sets": "3 series",
                             "reps": "15-20 repeticiones",
                             "rest": "60s descanso"
                         }
-                        
                     ],
                     "legs": [
                         {
-                            "name": "Sentadilla Trasera con Barra",
-                            "image": "assets/webp/legs/day1/back-squat.webp",
-                            "muscle_image": femaleMuscleDiagram('quads'),
-                            "muscle": "quads",
-                            "description": "Coloca la barra alta en la espalda, activa el abdomen, baja manteniendo el pecho arriba y las rodillas alineadas con los pies, y empuja con los talones.",
-                            "sets": "4 series - 40/45Kg",
-                            "reps": "6-8 repeticiones",
+                            "name": "Sentadilla copa (Goblet squat)",
+                            "image": "assets/webp/legs/day1/goblet-squat.webp",
+                            "muscle_image": "assets/webp/muscles/goblet-squat.webp",
+                            "description": "Sujeta una mancuerna al pecho, baja manteniendo el torso erguido y las rodillas siguiendo la dirección de los pies.",
+                            "sets": "3 series - 16/20Kg",
+                            "reps": "10-12 repeticiones",
                             "rest": "90s descanso"
                         },
                         {
-                            "name": "Peso Muerto Rumano (Mancuernas)",
-                            "image": "assets/webp/legs/day1/romanian-deadlift.webp",
-                            "muscle_image": femaleMuscleDiagram('hamstrings'),
-                            "muscle": "hamstrings",
+                            "name": "Peso Muerto Rumano con mancuernas (dumbbell Romanian deadlift)",
+                            "image": "assets/webp/legs/day1/dumbbell-romanian-deadlift.webp",
+                            "muscle_image": "assets/webp/muscles/dumbbell-romanian-deadlift.jpg",
                             "description": "Lleva la cadera hacia atrás manteniendo las mancuernas pegadas a las piernas y la espalda neutra hasta sentir un buen estiramiento isquiotibial.",
                             "sets": "3 series - 16/20Kg",
                             "reps": "8-10 repeticiones",
                             "rest": "90s descanso"
                         },
                         {
-                            "name": "Curl Femoral Sentado + Excéntrico",
+                            "name": "Curl Femoral Sentado (Seated leg curl)",
                             "image": "assets/webp/legs/day1/seated-leg-curl.webp",
-                            "muscle_image": femaleMuscleDiagram('hamstrings'),
-                            "muscle": "hamstrings",
+                            "muscle_image": "assets/webp/muscles/seated-leg-curl.jpg",
                             "description": "Flexiona los talones hacia abajo con fuerza y luego baja el peso lentamente durante 3-4 segundos.",
                             "sets": "3 series - 25Kg",
                             "reps": "10-12 repeticiones",
                             "rest": "75s descanso"
                         },
                         {
-                            "name": " ",
-                            "image": "assets/webp/legs/day1/cable-pull-through.webp",
-                            "muscle_image": femaleMuscleDiagram('calves'),
-                            "muscle": "calves",
-                            "description": "   ",
-                            "sets": "3 series - 30Kg",
+                            "name": "Zancada fija con mancuerna (Dumbbell split-squat)",
+                            "image": "assets/webp/legs/day1/split-squat.webp",
+                            "muscle_image": "assets/webp/muscles/split-squat.jpg",
+                            "description": "Usando mancuernas en ambas manos y con un pie adelantado y el otro atrás en punta, baja la rodilla trasera hacia el suelo lentamente durante 3–4 segundos y empuja con fuerza con el pie delantero para subir sin mover los pies ",
+                            "sets": "3 series - 15/20Kg",
+                            "reps": "12-15 repeticiones",
+                            "rest": "60s descanso"
+                        },
+                        {
+                            "name": "elevación de talones de pie en máquina (Standing-calf-machine)",
+                            "image": "assets/webp/legs/day1/standing-calf-machine.webp",
+                            "muscle_image": "assets/webp/muscles/standing-calf.jpg",
+                            "description": "Apoya los hombros bajo los soportes y las puntas de los pies en el borde; baja los talones todo lo que puedas para estirar, espera durante 4-5 segundos y luego empújalos hacia arriba al máximo apretando las pantorrillas, espera arriba de 4-5 segundos en cada repetición.",
+                            "sets": "3 series - 15/20Kg",
                             "reps": "12-15 repeticiones",
                             "rest": "60s descanso"
                         }
@@ -472,8 +430,7 @@
                         {
                             "name": "Sentadilla Búlgara",
                             "image": "assets/webp/glutes/day2/bulgarian-squat.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/bulgarian-squat-muscle.webp",
                             "description": "Pie trasero elevado en un banco, baja de forma controlada y empuja con el talón de la pierna delantera.",
                             "sets": "3 series - 10Kg por mano",
                             "reps": "8-10 repeticiones por pierna",
@@ -482,8 +439,7 @@
                         {
                             "name": "Jalón entre Piernas en Polea (Pull-Through)",
                             "image": "assets/webp/glutes/day2/cable-pull-through.webp",
-                            "muscle_image": femaleMuscleDiagram('glutes'),
-                            "muscle": "glutes",
+                            "muscle_image": "assets/webp/muscles/cable-pull-through-day2-muscle.webp",
                             "description": "Lleva la cadera atrás sujetando la cuerda entre las piernas, luego extiende la cadera hacia delante y aprieta los glúteos.",
                             "sets": "3 series - 20Kg",
                             "reps": "12-15 repeticiones",
@@ -492,20 +448,18 @@
                     ],
                     "legs": [
                         {
-                            "name": "Sentadilla Goblet (Copa)",
-                            "image": "assets/webp/legs/day2/goblet-squat.webp",
-                            "muscle_image": femaleMuscleDiagram('quads'),
-                            "muscle": "quads",
-                            "description": "Sujeta una mancuerna al pecho, baja manteniendo el torso erguido y las rodillas siguiendo la dirección de los pies.",
-                            "sets": "3 series - 16/20Kg",
-                            "reps": "10-12 repeticiones",
+                            "name": "Sentadilla Trasera con Barra",
+                            "image": "assets/webp/legs/day2/back-squat.webp",
+                            "muscle_image": "assets/webp/muscles/back-squat-muscle.webp",
+                            "description": "Coloca la barra alta en la espalda, activa el abdomen, baja manteniendo el pecho arriba y las rodillas alineadas con los pies, y empuja con los talones.",
+                            "sets": "4 series - 40/45Kg",
+                            "reps": "6-8 repeticiones",
                             "rest": "90s descanso"
                         },
                         {
                             "name": "Prensa de Piernas",
                             "image": "assets/webp/legs/day2/leg-press.webp",
-                            "muscle_image": femaleMuscleDiagram('quads'),
-                            "muscle": "quads",
+                            "muscle_image": "assets/webp/muscles/leg-press-muscle.webp",
                             "description": "Baja la plataforma de forma controlada hasta que las rodillas formen 90 grados y empuja desde el medio del pie.",
                             "sets": "3 series - 50/70Kg",
                             "reps": "10-12 repeticiones",
@@ -514,8 +468,7 @@
                         {
                             "name": "Curl Femoral Tumbado",
                             "image": "assets/webp/legs/day2/lying-leg-curl.webp",
-                            "muscle_image": femaleMuscleDiagram('hamstrings'),
-                            "muscle": "hamstrings",
+                            "muscle_image": "assets/webp/muscles/lying-leg-curl-muscle.webp",
                             "description": "Mantén la cadera pegada al banco y flexiona los talones hacia los glúteos con control.",
                             "sets": "3 series - 20Kg",
                             "reps": "12-15 repeticiones",
@@ -530,8 +483,7 @@
                         {
                             "name": "Jalón al Pecho Agarre Neutro",
                             "image": "assets/webp/back/day1/lat-pulldown.webp",
-                            "muscle_image": femaleMuscleDiagram('back'),
-                            "muscle": "back",
+                            "muscle_image": "assets/webp/muscles/lat-pulldown-muscle.webp",
                             "description": "Lleva la barra hacia la parte superior del pecho dirigiendo los codos hacia abajo y atrás.",
                             "sets": "3 series - 35Kg",
                             "reps": "10-12 repeticiones",
@@ -540,8 +492,7 @@
                         {
                             "name": "Remo Sentado en Polea",
                             "image": "assets/webp/back/day1/seated-cable-row.webp",
-                            "muscle_image": femaleMuscleDiagram('back'),
-                            "muscle": "back",
+                            "muscle_image": "assets/webp/muscles/seated-cable-row-muscle.webp",
                             "description": "Siéntate erguida y lleva el agarre hacia el abdomen juntando los omóplatos.",
                             "sets": "3 series - 35/40Kg",
                             "reps": "10-12 repeticiones",
@@ -552,8 +503,7 @@
                         {
                             "name": "Curl de Bíceps Alterno con Mancuernas",
                             "image": "assets/webp/arms/day1/bicep-curl.webp",
-                            "muscle_image": femaleMuscleDiagram('biceps'),
-                            "muscle": "biceps",
+                            "muscle_image": "assets/webp/muscles/bicep-curl-muscle.webp",
                             "description": "Flexiona las mancuernas sin balancear el tronco y controla la bajada.",
                             "sets": "3 series - 8/10Kg",
                             "reps": "10-12 repeticiones",
@@ -562,8 +512,7 @@
                         {
                             "name": "Extensión de Tríceps con Cuerda en Polea",
                             "image": "assets/webp/arms/day1/triceps-pushdown.webp",
-                            "muscle_image": femaleMuscleDiagram('triceps'),
-                            "muscle": "triceps",
+                            "muscle_image": "assets/webp/muscles/triceps-pushdown-muscle.webp",
                             "description": "Mantén los codos pegados a los costados y extiende los brazos completamente hacia abajo.",
                             "sets": "3 series - 15Kg",
                             "reps": "12-15 repeticiones",
@@ -576,8 +525,7 @@
                         {
                             "name": "Remo a Una Mano con Mancuerna",
                             "image": "assets/webp/back/day2/db-row.webp",
-                            "muscle_image": femaleMuscleDiagram('back'),
-                            "muscle": "back",
+                            "muscle_image": "assets/webp/muscles/db-row-muscle.webp",
                             "description": "Lleva la mancuerna hacia la cadera manteniendo el torso estable.",
                             "sets": "3 series - 12Kg por mano",
                             "reps": "10-12 repeticiones por lado",
@@ -586,8 +534,7 @@
                         {
                             "name": "Jalón a la Cara (Face Pull)",
                             "image": "assets/webp/back/day2/face-pull.webp",
-                            "muscle_image": femaleMuscleDiagram('back'),
-                            "muscle": "back",
+                            "muscle_image": "assets/webp/muscles/face-pull-muscle.webp",
                             "description": "Lleva la cuerda hacia la cara con los codos altos para mejorar la postura y trabajar el deltoides posterior.",
                             "sets": "3 series - 10/12,5Kg",
                             "reps": "12-15 repeticiones",
@@ -598,8 +545,7 @@
                         {
                             "name": "Curl Inclinado con Mancuernas",
                             "image": "assets/webp/arms/day2/incline-curl.webp",
-                            "muscle_image": femaleMuscleDiagram('biceps'),
-                            "muscle": "biceps",
+                            "muscle_image": "assets/webp/muscles/incline-curl-muscle.webp",
                             "description": "Siéntate en un banco inclinado y flexiona las mancuernas manteniendo los brazos superiores fijos atrás.",
                             "sets": "3 series - 8Kg",
                             "reps": "10-12 repeticiones",
@@ -608,8 +554,7 @@
                         {
                             "name": "Extensión de Tríceps Sobre la Cabeza",
                             "image": "assets/webp/arms/day2/overhead-triceps.webp",
-                            "muscle_image": femaleMuscleDiagram('triceps'),
-                            "muscle": "triceps",
+                            "muscle_image": "assets/webp/muscles/overhead-triceps-muscle.webp",
                             "description": "Baja la mancuerna detrás de la cabeza flexionando los codos y luego extiende los brazos contrayendo el tríceps.",
                             "sets": "3 series - 12Kg",
                             "reps": "10-12 repeticiones",
@@ -624,8 +569,7 @@
                         {
                             "name": "Plancha Abdominal",
                             "image": "assets/webp/core/day1/plank.webp",
-                            "muscle_image": femaleMuscleDiagram('core'),
-                            "muscle": "core",
+                            "muscle_image": "assets/webp/muscles/plank-muscle.webp",
                             "description": "Mantén el cuerpo en línea recta, activa el abdomen y aprieta los glúteos.",
                             "sets": "3 series",
                             "reps": "30-45s",
@@ -634,8 +578,7 @@
                         {
                             "name": "Bicho Muerto (Dead Bug)",
                             "image": "assets/webp/core/day1/dead-bug.webp",
-                            "muscle_image": femaleMuscleDiagram('core'),
-                            "muscle": "core",
+                            "muscle_image": "assets/webp/muscles/dead-bug-muscle.webp",
                             "description": "Extiende despacio brazo y pierna opuestos manteniendo la zona lumbar pegada al suelo.",
                             "sets": "3 series",
                             "reps": "10 repeticiones por lado",
@@ -646,8 +589,7 @@
                         {
                             "name": "Elevaciones Laterales + Parciales",
                             "image": "assets/webp/shoulders/day1/lateral-raise.webp",
-                            "muscle_image": femaleMuscleDiagram('shoulders'),
-                            "muscle": "shoulders",
+                            "muscle_image": "assets/webp/muscles/lateral-raise-muscle.webp",
                             "description": "Eleva las mancuernas hacia los lados con una ligera flexión de codos hasta la altura de los hombros.",
                             "sets": "3 series - 5/7Kg",
                             "reps": "12-15 repeticiones",
@@ -660,8 +602,7 @@
                         {
                             "name": "Elevación de Piernas Tumbada",
                             "image": "assets/webp/core/day2/leg-raise.webp",
-                            "muscle_image": femaleMuscleDiagram('core'),
-                            "muscle": "core",
+                            "muscle_image": "assets/webp/muscles/leg-raise-muscle.webp",
                             "description": "Eleva las piernas sin balancear la cadera y bájalas lentamente.",
                             "sets": "3 series",
                             "reps": "12-15 repeticiones",
@@ -670,8 +611,7 @@
                         {
                             "name": "Crunch en Polea",
                             "image": "assets/webp/core/day2/cable-crunch.webp",
-                            "muscle_image": femaleMuscleDiagram('core'),
-                            "muscle": "core",
+                            "muscle_image": "assets/webp/muscles/cable-crunch-muscle.webp",
                             "description": "Arrodíllate bajo la polea y flexiona el torso hacia abajo contrayendo el abdomen.",
                             "sets": "3 series - 20Kg",
                             "reps": "12-15 repeticiones",
@@ -682,8 +622,7 @@
                         {
                             "name": "Pájaros / Elevación Posterior con Mancuernas",
                             "image": "assets/webp/shoulders/day2/rear-delt-fly.webp",
-                            "muscle_image": femaleMuscleDiagram('shoulders'),
-                            "muscle": "shoulders",
+                            "muscle_image": "assets/webp/muscles/rear-delt-fly-muscle.webp",
                             "description": "Inclina el torso hacia delante y eleva las mancuernas hacia los lados apretando la parte posterior del hombro.",
                             "sets": "3 series - 6/8Kg",
                             "reps": "12-15 repeticiones",
@@ -694,7 +633,7 @@
             }
         };
 
-        // Iconos e traducciones de cada grupo muscular
+        // Iconos y traducciones de cada grupo muscular
         const muscleIcons = {
             'glutes': 'fas fa-fire',
             'legs': 'fas fa-running',
@@ -832,13 +771,14 @@
 
                     exList.forEach((ex, index) => {
                         const modalId = `${category}_${day}_${group}${index}`.replace(/\s/g, '');
-                        const fallback = exerciseWebPFallback(ex.name);
+                        const fallbackEx = exerciseWebPFallback(ex.name);
+                        const fallbackMuscle = muscleImageFallback(ex.muscle_image);
 
                         workoutHTML += `
                             <div class="workout-column">
                                 <div class="workout-card">
                                     <div class="exercise-image-container">
-                                        <img src="${ex.image}" class="exercise-image" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                                        <img src="${ex.image}" class="exercise-image" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallbackEx}';">
 
                                         <div class="exercise-overlay">
                                             <h5 class="exercise-name">${ex.name}</h5>
@@ -886,7 +826,7 @@
                                         <div class="modal-body">
                                             <div class="row">
                                                 <div class="col-md-6">
-                                                    <img src="${ex.image}" class="img-fluid rounded-3 mb-3" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                                                    <img src="${ex.image}" class="img-fluid rounded-3 mb-3" alt="${ex.name}" onerror="this.onerror=null;this.src='${fallbackEx}';">
                                                 </div>
                                                 <div class="col-md-6">
                                                     <h6 class="mb-2">Descripción</h6>
@@ -903,7 +843,7 @@
                                 </div>
                             </div>
 
-                            <!-- Modal Diagrama Muscular -->
+                            <!-- Modal Diagrama Muscular (imagen libre por ejercicio) -->
                             <div class="modal fade" id="muscleModal${modalId}" tabindex="-1">
                                 <div class="modal-dialog modal-lg modal-dialog-centered">
                                     <div class="modal-content">
@@ -912,7 +852,9 @@
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body text-center">
-                                            <img src="${ex.muscle_image}" class="img-fluid rounded-3" alt="Diagrama Muscular">
+                                            <img src="${ex.muscle_image}" class="img-fluid rounded-3" alt="Diagrama Muscular"
+                                                 style="max-height: 480px; object-fit: contain;"
+                                                 onerror="this.onerror=null;this.src='${fallbackMuscle}';">
                                         </div>
                                     </div>
                                 </div>
